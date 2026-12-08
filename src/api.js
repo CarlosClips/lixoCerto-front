@@ -32,3 +32,14 @@ export async function listarEcopontos() {
   const res = await fetch(`${BASE}/pontoDescarte`)
   return tratar(res)
 }
+
+export async function listarLixos(categoriaId) {
+  const query = categoriaId != null ? `?categoriaId=${encodeURIComponent(categoriaId)}` : ''
+  const res = await fetch(`${BASE}/lixos${query}`)
+  return tratar(res)
+}
+
+export async function listarCategorias() {
+  const res = await fetch(`${BASE}/categoriaLixo`)
+  return tratar(res)
+}

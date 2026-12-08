@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react'
 import { buscarPorTexto, identificarFoto } from '../api.js'
 import { normalizarLixo, normalizarDetalhe } from '../normalizar.js'
-
-const MAIS_BUSCADOS = ['Garrafa PET', 'Pilhas', 'Óleo de cozinha', 'Lâmpada']
+import { CATEGORIAS_PRINCIPAIS } from '../constants.js'
 
 export default function Busca({ onResultado }) {
   const [texto, setTexto] = useState('')
@@ -14,7 +13,7 @@ export default function Busca({ onResultado }) {
   async function buscar(q) {
     const consulta = (q ?? texto).trim()
     if (!consulta) {
-      setErro('Digite o que você quer descartar.')
+      setErro('Digite o nome ou a descrição do resíduo.')
       return
     }
     setTexto(consulta)
@@ -39,68 +38,122 @@ export default function Busca({ onResultado }) {
     const arquivo = e.target.files?.[0]
     e.target.value = ''
     if (!arquivo) return
+    const urlPrevia = URL.createObjectURL(arquivo)
     setErro('')
-    setPrevia(URL.createObjectURL(arquivo))
+    setPrevia(urlPrevia)
     setCarregando(true)
     try {
       const dados = await identificarFoto(arquivo)
-      onResultado({ origem: 'foto', previa: URL.createObjectURL(arquivo), principal: normalizarDetalhe(dados), outros: [] })
-    } catch (e) {
+      onResultado({
+        origem: 'foto',
+        previa: urlPrevia,
+        principal: normalizarDetalhe(dados),
+        outros: [],
+      })
+    } catch (err) {
       setErro(
-        e.status === 404
+        err.status === 404
           ? 'Não consegui identificar o resíduo na foto. Tente outra foto ou descreva o item.'
-          : e.message,
+          : err.message,
       )
     } finally {
       setCarregando(false)
     }
   }
 
-  return (
-    <section className="cartao">
-      <h1>O que você quer descartar?</h1>
-      <p className="sub">Digite o item e veja como e onde descartar.</p>
+  function aoPressionarTecla(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      buscar()
+    }
+  }
 
+  return (
+    <section className="tela-lixo" aria-label="Identificação de resíduos">
       <form
+        className="busca-area"
         onSubmit={(e) => {
           e.preventDefault()
           buscar()
         }}
       >
-        <input
-          type="text"
+        <textarea
+          className="busca-input"
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
-          placeholder="ex.: caco de vidro"
-          aria-label="Resíduo"
+          onKeyDown={aoPressionarTecla}
+          placeholder="Ex.: garrafa PET usada, celular antigo ou caixa de papelão..."
+          aria-label="Nome ou descrição do resíduo"
+          rows={4}
+          disabled={carregando}
         />
-        <button className="botao" type="submit" disabled={carregando}>
-          {carregando ? 'Buscando...' : 'Buscar'}
-        </button>
+        <div className="busca-acoes">
+          <button className="botao-buscar" type="submit" disabled={carregando}>
+            {carregando ? 'Buscando...' : 'Buscar'}
+          </button>
+        </div>
       </form>
 
-      <div className="ou">ou</div>
-      <button className="botao secundario" onClick={() => inputFoto.current.click()} disabled={carregando}>
-        Enviar uma foto
-      </button>
-      <input
-        ref={inputFoto}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={enviarFoto}
-      />
-      {previa && carregando && <img className="previa" src={previa} alt="Foto enviada" />}
+      {previa && carregando && (
+        <img className="previa" src={previa} alt="Foto enviada para identificação" />
+      )}
 
-      {erro && <p className="erro" role="alert">{erro}</p>}
+      {erro && (
+        <p className="erro" role="alert">
+          {erro}
+        </p>
+      )}
 
-      <h2 className="rotulo">Mais buscados</h2>
-      <div className="chips">
-        {MAIS_BUSCADOS.map((c) => (
-          <button key={c} className="chip" onClick={() => buscar(c)} disabled={carregando}>
-            {c}
+      <div className="busca-base">
+        <div className="categorias-grid" role="group" aria-label="Categorias de resíduos">
+          {CATEGORIAS_PRINCIPAIS.map((cat) => (
+            <button
+              key={cat.label}
+              type="button"
+              className="categoria-pill"
+              onClick={() => buscar(cat.consulta)}
+              disabled={carregando}
+            >
+              {cat.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="camera-area">
+          <button
+            type="button"
+            className="botao-camera"
+            onClick={() => inputFoto.current?.click()}
+            disabled={carregando}
+            aria-label="Identificar resíduo por foto"
+            title="Identificar resíduo por foto"
+          >
+            <span className="camera-pontos" aria-hidden="true">•••</span>
+            <svg
+              className="camera-icone"
+              viewBox="0 0 24 24"
+              width="28"
+              height="28"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 8.5A2.5 2.5 0 0 1 6.5 6h2l1.2-1.8A1.5 1.5 0 0 1 11 3.5h2a1.5 1.5 0 0 1 1.3.7L15.5 6h2A2.5 2.5 0 0 1 20 8.5v9A2.5 2.5 0 0 1 17.5 20h-11A2.5 2.5 0 0 1 4 17.5v-9Z"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+              />
+              <circle cx="12" cy="13" r="3.4" stroke="currentColor" strokeWidth="1.8" />
+            </svg>
           </button>
-        ))}
+          <input
+            ref={inputFoto}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={enviarFoto}
+          />
+        </div>
       </div>
     </section>
   )

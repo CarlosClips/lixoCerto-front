@@ -1,13 +1,4 @@
-const COR_TAG = {
-  AZUL: '#dbeafe',
-  VERMELHO: '#fee2e2',
-  VERDE: '#dcfce7',
-  AMARELO: '#fef9c3',
-  MARROM: '#e7d5c4',
-  LARANJA: '#ffedd5',
-  PRETO: '#d1d5db',
-  CINZA: '#e5e7eb',
-}
+import { COR_TAG } from '../constants.js'
 
 export default function Resultado({ dados, onVoltar, onEcopontos }) {
   const r = dados.principal
@@ -15,7 +6,9 @@ export default function Resultado({ dados, onVoltar, onEcopontos }) {
 
   return (
     <section className="cartao">
-      <button className="voltar" onClick={onVoltar}>← Nova busca</button>
+      <button type="button" className="voltar" onClick={onVoltar}>
+        ← Nova busca
+      </button>
 
       {dados.previa && <img className="previa" src={dados.previa} alt="Foto enviada" />}
 
@@ -32,18 +25,18 @@ export default function Resultado({ dados, onVoltar, onEcopontos }) {
       {r.comoDescartar && (
         <>
           <h2 className="rotulo">Como descartar</h2>
-          <p>{r.comoDescartar}</p>
+          <p className="texto-corpo">{r.comoDescartar}</p>
         </>
       )}
 
       {r.reuso && (
         <>
           <h2 className="rotulo">Ideias de reuso</h2>
-          <p>{r.reuso}</p>
+          <p className="texto-corpo">{r.reuso}</p>
         </>
       )}
 
-      <button className="botao secundario" onClick={onEcopontos}>
+      <button type="button" className="botao secundario" onClick={onEcopontos}>
         Achar ecoponto perto de mim
       </button>
 
