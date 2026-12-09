@@ -6,6 +6,7 @@ import HorariosColeta from './screens/HorariosColeta.jsx'
 import DicasReciclagem from './screens/DicasReciclagem.jsx'
 import MenuLateral from './components/MenuLateral.jsx'
 import { LINK_SERVICOS_URBANOS_CANOAS } from './constants.js'
+import MapaEcopontos from './components/MapaEcopontos.jsx'
 
 export default function App() {
   const [tela, setTela] = useState('busca')
@@ -112,6 +113,7 @@ export default function App() {
           {tela === 'ecopontos' && (
             <Ecopontos
               onVoltar={() => setTela(resultado ? 'resultado' : 'busca')}
+              renderMapa={(pontos) => <MapaEcopontos pontos={pontos} />}
             />
           )}
           {tela === 'horarios' && (
