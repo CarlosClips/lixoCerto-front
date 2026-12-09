@@ -4,6 +4,7 @@ import Busca from './screens/Busca.jsx'
 import Resultado from './screens/Resultado.jsx'
 import Ecopontos from './screens/Ecopontos.jsx'
 import Escala from './screens/Escala.jsx'
+import MapaEcopontos from './components/MapaEcopontos.jsx'
 
 export default function App() {
   const [aba, setAba] = useState('lixo')
@@ -93,6 +94,7 @@ export default function App() {
             <Ecopontos
               materialInicial={filtroMaterial}
               onChangeMaterial={setFiltroMaterial}
+              renderMapa={(pontos) => <MapaEcopontos pontos={pontos} />}
             />
           )}
 
