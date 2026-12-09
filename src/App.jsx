@@ -1,143 +1,104 @@
 import { useState } from 'react'
+import { RefreshCw } from 'lucide-react'
 import Busca from './screens/Busca.jsx'
 import Resultado from './screens/Resultado.jsx'
 import Ecopontos from './screens/Ecopontos.jsx'
-import HorariosColeta from './screens/HorariosColeta.jsx'
-import DicasReciclagem from './screens/DicasReciclagem.jsx'
-import MenuLateral from './components/MenuLateral.jsx'
-import { LINK_SERVICOS_URBANOS_CANOAS } from './constants.js'
+import Escala from './screens/Escala.jsx'
 
 export default function App() {
-  const [tela, setTela] = useState('busca')
+  const [aba, setAba] = useState('lixo')
   const [resultado, setResultado] = useState(null)
-  const [menuAberto, setMenuAberto] = useState(false)
+  const [filtroMaterial, setFiltroMaterial] = useState('Todos')
 
-  function mostrarResultado(r) {
-    setResultado(r)
-    setTela('resultado')
+  function mostrarResultado(dadosResultado) {
+    setResultado(dadosResultado)
+    setAba('lixo')
   }
 
-  function abrirTela(novaTela) {
-    setTela(novaTela)
-    setMenuAberto(false)
+  function irParaHome() {
+    setResultado(null)
+    setAba('lixo')
   }
 
-  const modoLixoAtivo = tela === 'busca' || tela === 'resultado'
-  const modoEcopontosAtivo = tela === 'ecopontos'
+  function irParaEcopontosComFiltro(material) {
+    setFiltroMaterial(material || 'Todos')
+    setAba('ecopontos')
+  }
+
+  const abas = [
+    { id: 'lixo', rotulo: 'Lixo' },
+    { id: 'ecopontos', rotulo: 'Ecopontos' },
+    { id: 'escala', rotulo: 'Escala' },
+  ]
 
   return (
-    <div className="shell">
-      <div className="app">
-        <header className="topo">
+    <div className="min-h-screen w-full bg-[#D8E2DC] flex justify-center">
+      <div className="w-full max-w-[430px] min-h-screen bg-[#E6ECE8] flex flex-col shadow-[0_0_32px_rgba(20,46,34,0.08)]">
+        {/* Header limpo */}
+        <header className="bg-[#FAFDFB] border-b border-[#D2DDD6] px-5 py-4 flex items-center">
           <button
             type="button"
-            className="marca"
-            onClick={() => abrirTela('busca')}
+            onClick={irParaHome}
+            className="inline-flex items-center gap-2.5 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#15803D] rounded-lg"
           >
-            <svg
-              className="marca-icone"
-              viewBox="0 0 24 24"
-              width="24"
-              height="24"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M17.5 8.5A6.5 6.5 0 0 0 6.8 6.8M6.5 15.5a6.5 6.5 0 0 0 10.7 1.7"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-              <path
-                d="M18 4.8v3.9h-3.9M6 19.2v-3.9h3.9"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span>Lixo certo</span>
-          </button>
-
-          <button
-            type="button"
-            className="botao-menu"
-            onClick={() => setMenuAberto(true)}
-            aria-label="Abrir menu"
-            aria-expanded={menuAberto}
-          >
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
-              <path
-                d="M4 7h16M4 12h16M4 17h16"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
+            <RefreshCw className="w-6 h-6 text-[#15803D]" strokeWidth={2.3} aria-hidden="true" />
+            <span className="text-[21px] font-bold tracking-tight text-[#113D29]">
+              Lixo certo
+            </span>
           </button>
         </header>
 
-        <div className="seletor-barra" role="tablist" aria-label="Alternar funcionalidade">
-          <div className="seletor-trilho">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={modoLixoAtivo}
-              className={`seletor-opcao ${modoLixoAtivo ? 'ativo' : ''}`}
-              onClick={() => abrirTela('busca')}
-            >
-              Lixo
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={modoEcopontosAtivo}
-              className={`seletor-opcao ${modoEcopontosAtivo ? 'ativo' : ''}`}
-              onClick={() => abrirTela('ecopontos')}
-            >
-              Ecopontos
-            </button>
+        {/* Navegação Superior Segmentada (Pills) */}
+        <nav className="px-4 pt-4 pb-2" aria-label="Navegação principal">
+          <div
+            className="bg-[#142E22] rounded-full p-1.5 grid grid-cols-3 gap-1"
+            role="tablist"
+            aria-label="Alternar funcionalidade"
+          >
+            {abas.map((item) => {
+              const ativo = aba === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={ativo}
+                  onClick={() => setAba(item.id)}
+                  className={`rounded-full py-2.5 px-3 text-sm font-semibold transition-all cursor-pointer ${
+                    ativo
+                      ? 'bg-[#2D6A4F] text-white shadow-sm'
+                      : 'text-[#E6ECE8]/90 hover:text-white'
+                  }`}
+                >
+                  {item.rotulo}
+                </button>
+              )
+            })}
           </div>
-        </div>
+        </nav>
 
-        <main className="conteudo">
-          {tela === 'busca' && <Busca onResultado={mostrarResultado} />}
-          {tela === 'resultado' && resultado && (
+        {/* Conteúdo principal */}
+        <main className="flex-1 flex flex-col px-4 pt-2 pb-6">
+          {aba === 'lixo' && !resultado && <Busca onResultado={mostrarResultado} />}
+
+          {aba === 'lixo' && resultado && (
             <Resultado
               dados={resultado}
-              onVoltar={() => setTela('busca')}
-              onEcopontos={() => setTela('ecopontos')}
+              onVoltar={() => setResultado(null)}
+              onEcopontos={irParaEcopontosComFiltro}
             />
           )}
-          {tela === 'ecopontos' && (
+
+          {aba === 'ecopontos' && (
             <Ecopontos
-              onVoltar={() => setTela(resultado ? 'resultado' : 'busca')}
+              materialInicial={filtroMaterial}
+              onChangeMaterial={setFiltroMaterial}
             />
           )}
-          {tela === 'horarios' && (
-            <HorariosColeta onVoltar={() => setTela('busca')} />
-          )}
-          {tela === 'dicas' && (
-            <DicasReciclagem onVoltar={() => setTela('busca')} />
-          )}
+
+          {aba === 'escala' && <Escala />}
         </main>
-
-        <footer className="rodape">
-          <a
-            href={LINK_SERVICOS_URBANOS_CANOAS}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Informações gerais sobre os serviços de coleta de lixo em Canoas
-          </a>
-        </footer>
       </div>
-
-      <MenuLateral
-        aberto={menuAberto}
-        onFechar={() => setMenuAberto(false)}
-        onSelecionarTela={abrirTela}
-      />
     </div>
   )
 }
