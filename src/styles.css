@@ -27,11 +27,11 @@ font-family: inherit;
 }
 
 /* ============================================================================
-ESTILOS DO MAPA INTERATIVO DE ECOPONTOS (LEAFLET - PRESERVADO DA MAIN)
-============================================================================ /
+ESTILOS DO MAPA INTERATIVO DE ECOPONTOS (LEAFLET)
+============================================================================ */
 .mapa-ecopontos {
 position: relative;
-z-index: 0; / Isola as camadas do Leaflet para não ficarem acima de modais/menus */
+z-index: 0;
 height: 320px;
 width: 100%;
 border: 1px solid #C2D1C8;

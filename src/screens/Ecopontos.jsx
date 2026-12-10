@@ -85,50 +85,6 @@ export default function Ecopontos({
   return (
     <section className="flex-1 flex flex-col gap-4 pt-1" aria-label="Ecopontos de Canoas">
       {/* Cabeçalho e filtros por material */}
-      <div className="bg-[#FAFDFB] border border-[#D2DDD6] rounded-[20px] p-4 shadow-xs">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h1 className="text-lg font-bold text-[#113D29] m-0">Ecopontos em Canoas</h1>
-            <p className="text-xs text-[#4A6356] mt-0.5 mb-0">
-              Locais de entrega voluntária para descarte correto.
-            </p>
-          </div>
-          {materialFiltro !== 'Todos' && (
-            <button
-              type="button"
-              onClick={() => selecionarMaterial('Todos')}
-              className="text-xs font-semibold text-[#15803D] hover:underline shrink-0 cursor-pointer"
-            >
-              Limpar filtro
-            </button>
-          )}
-        </div>
-
-        <div className="mt-3 flex items-center gap-1.5 text-xs font-medium text-[#4A6356] mb-2">
-          <Filter className="w-3.5 h-3.5 text-[#2D6A4F]" aria-hidden="true" />
-          <span>Filtrar por material:</span>
-        </div>
-
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar ecopontos por material">
-          {MATERIAIS_ECOPONTO.map((mat) => {
-            const ativo = materialFiltro === mat
-            return (
-              <button
-                key={mat}
-                type="button"
-                onClick={() => selecionarMaterial(mat)}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                  ativo
-                    ? 'bg-[#142E22] text-white'
-                    : 'bg-[#F4F7F5] text-[#142E22] border border-[#D2DDD6] hover:bg-[#E6ECE8]'
-                }`}
-              >
-                {mat}
-              </button>
-            )
-          })}
-        </div>
-      </div>
 
       {/* Slot opcional de mapa futuro */}
       {typeof renderMapa === 'function' && (
